@@ -1,0 +1,81 @@
+CREATE DATABASE cafe_cintanya_disini CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE TABLE users (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  email VARCHAR(100) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  phone VARCHAR(20) NULL,
+  address TEXT NULL,
+  gender VARCHAR(20) NULL,
+  birth_date DATE NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE menu_items (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  description TEXT NULL,
+  price DECIMAL(10,2) NOT NULL,
+  image_path VARCHAR(255) NOT NULL,
+  rating FLOAT NOT NULL DEFAULT 4.5,
+  is_favorite_default TINYINT(1) NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE tables (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  table_number INT NOT NULL UNIQUE,
+  capacity INT NOT NULL,
+  status ENUM('available', 'booked', 'maintenance') NOT NULL DEFAULT 'available'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE bookings (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id INT UNSIGNED NOT NULL,
+  table_id INT UNSIGNED NULL,
+  booking_datetime DATETIME NOT NULL,
+  guest_count INT NOT NULL,
+  total_price DECIMAL(10,2) NOT NULL DEFAULT 0,
+  payment_method VARCHAR(50) NOT NULL,
+  status ENUM('Berhasil', 'Menunggu', 'Dibatalkan') NOT NULL DEFAULT 'Menunggu',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_bookings_user
+    FOREIGN KEY (user_id) REFERENCES users(id)
+    ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT fk_bookings_table
+    FOREIGN KEY (table_id) REFERENCES tables(id)
+    ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE booking_items (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  booking_id INT UNSIGNED NOT NULL,
+  menu_item_id INT UNSIGNED NOT NULL,
+  quantity INT NOT NULL,
+  price DECIMAL(10,2) NOT NULL,
+  CONSTRAINT fk_booking_items_booking
+    FOREIGN KEY (booking_id) REFERENCES bookings(id)
+    ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT fk_booking_items_menu
+    FOREIGN KEY (menu_item_id) REFERENCES menu_items(id)
+    ON DELETE RESTRICT ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE favorites (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id INT UNSIGNED NOT NULL,
+  menu_item_id INT UNSIGNED NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_favorites_user
+    FOREIGN KEY (user_id) REFERENCES users(id)
+    ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT fk_favorites_menu
+    FOREIGN KEY (menu_item_id) REFERENCES menu_items(id)
+    ON DELETE CASCADE ON UPDATE CASCADE,
+  UNIQUE KEY idx_user_menu_unique (user_id, menu_item_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE app_settings (
+  `key` VARCHAR(100) PRIMARY KEY,
+  `value` TEXT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
